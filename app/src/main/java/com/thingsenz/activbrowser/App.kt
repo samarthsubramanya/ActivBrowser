@@ -1,6 +1,7 @@
 package com.thingsenz.activbrowser
 
 import android.app.Application
+import com.thingsenz.activbrowser.core.adblock.AdBlocker
 import com.thingsenz.activbrowser.core.data.Settings
 import com.thingsenz.activbrowser.core.data.SettingsStore
 import com.thingsenz.activbrowser.core.data.openDatabase
@@ -14,5 +15,7 @@ class App : Application() {
     val settings by lazy { SettingsStore(this, scope) }
 
     val dao by lazy { openDatabase(this) }
+
+    val adBlocker by lazy { AdBlocker(this,dao, settings, scope) }
 
 }

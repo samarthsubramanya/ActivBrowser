@@ -1,4 +1,4 @@
-package com.thingsenz.activbrowser.core.data
+package com.thingsenz.activbrowser.core.adblock
 
 import org.junit.Test
 
