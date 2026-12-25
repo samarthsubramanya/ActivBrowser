@@ -12,4 +12,5 @@ dependencies {
     implementation(project(":core:adblock"))
     implementation(project(":core:data"))
     implementation(libs.androidx.webkit)
+    implementation(libs.geckoview)
 }

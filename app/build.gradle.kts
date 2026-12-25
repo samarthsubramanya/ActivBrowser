@@ -45,6 +45,17 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:ui"))
     implementation(project(":core:adblock"))
+    implementation(project(":core:session"))
+    implementation(project(":core:engine"))
+
+    implementation(project(":feature:browser"))
+    implementation(project(":feature:home"))
+    implementation(project(":feature:tabs"))
+    implementation(project(":feature:library"))
+    implementation(project(":feature:reader"))
+    implementation(project(":feature:settings"))
+    implementation(project(":feature:burn"))
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

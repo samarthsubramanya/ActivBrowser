@@ -3,6 +3,8 @@ package com.thingsenz.activbrowser.core.engine
 import android.net.Uri
 import android.view.View
 import com.thingsenz.activbrowser.core.data.DownloadRequest
+import com.thingsenz.activbrowser.core.data.PageError
+import com.thingsenz.activbrowser.core.data.PagePrompt
 import com.thingsenz.activbrowser.core.data.SiteFeature
 
 /**

@@ -21,6 +21,9 @@ interface BrowserDao {
     @Query("DELETE FROM bookmarks WHERE url = :url")
     suspend fun deleteBookmark(url: String)
 
+    @Query("DELETE FROM bookmarks")
+    suspend fun clearBookmarks()
+
     @Query("SELECT * FROM history ORDER BY visitedAt DESC LIMIT 500")
     fun history(): Flow<List<HistoryEntry>>
 
