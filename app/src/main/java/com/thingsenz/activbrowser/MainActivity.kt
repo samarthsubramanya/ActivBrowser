@@ -16,7 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import android.graphics.Color
-import android.view.Display.FLAG_SECURE
+import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -44,6 +44,8 @@ import com.thingsenz.activbrowser.feature.home.HomePage
 import com.thingsenz.activbrowser.feature.home.HomeViewModel
 import com.thingsenz.activbrowser.feature.library.LibraryScreen
 import com.thingsenz.activbrowser.feature.library.LibraryViewModel
+import com.thingsenz.activbrowser.feature.locker.LockerScreen
+import com.thingsenz.activbrowser.feature.locker.LockerViewModel
 import com.thingsenz.activbrowser.feature.reader.ReaderScreen
 import com.thingsenz.activbrowser.feature.settings.SettingsScreen
 import com.thingsenz.activbrowser.feature.settings.SettingsViewModel
@@ -95,7 +97,7 @@ class MainActivity : ComponentActivity() {
         val toBrowser = {browser.screen = Screen.BROWSER }
         when (browser.screen) {
             Screen.BROWSER -> BrowserScreen(
-                browser, viewModel { BrowserViewModel(app.dao,app.settings, app.adBlocker) },
+                browser, viewModel { BrowserViewModel(app.dao,app.settings, app.adBlocker, app.lockerGate, app.messages) },
                 settings,
                 home = {onType -> HomePage(
                     viewModel { HomeViewModel(app.dao, app.settings) },
@@ -108,17 +110,24 @@ class MainActivity : ComponentActivity() {
             )
             Screen.TABS -> TabsScreen(browser)
             Screen.LIBRARY -> LibraryScreen(
-                viewModel { LibraryViewModel(app.dao, app.downloads, app.messages) },
+                viewModel { LibraryViewModel(app.dao, app.downloads, app.messages, app.lockerGate) },
                 onOpen = {browser.open(it)},
                 onBack = toBrowser
+            )
+            Screen.LOCKER -> LockerScreen(
+                viewModel { LockerViewModel(app.locker, app.lockerGate, app.messages) },
+                onOpenPrivately = { browser.newTab(it, incognito = true) }, // keeps it out of the history
+                onBack = toBrowser,
             )
             Screen.READER -> browser.article?.let { article ->
                 ReaderScreen(article, settings.textScale, onResize = app.settings::changeTextScale, onBack = toBrowser)
             }
             Screen.SETTINGS -> SettingsScreen(
                 viewModel { SettingsViewModel(app.settings,app.dao,app.adBlocker, app.messages, app.gecko::forgetSite) },
+                licenses = R.raw.aboutlibraries,
                 onBack = toBrowser
             )
+
         }
 
         if (browser.burnDialog) BurnDialog(onBurn = browser::burn, onClose = {browser.burnDialog = false})
@@ -129,6 +138,16 @@ class MainActivity : ComponentActivity() {
         Box(Modifier.fillMaxSize().safeDrawingPadding(), Alignment.BottomCenter) {
             SnackbarHost(snackbar)
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        app.lockerGate.onAppVisible()
+    }
+
+    override fun onStop() {
+        app.lockerGate.onAppHidden()
+        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent, caller: ComponentCaller) {
@@ -143,7 +162,7 @@ class MainActivity : ComponentActivity() {
 
 
     private fun styleSystemBars(dark: Boolean) {
-        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
         enableEdgeToEdge(style,style)
     }
 }

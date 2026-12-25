@@ -77,6 +77,12 @@ interface BrowserDao {
     @Query("DELETE FROM site_rules")
     suspend fun clearSiteRules()
 
+    @Query("SELECT * FROM locker")
+    suspend fun lockerRows(): List<LockerRow>
+
+    @Upsert
+    suspend fun saveLockerRow(row: LockerRow)
+
     @Query("DELETE FROM locker WHERE id = :id")
     suspend fun deleteLockerRow(id: String)
 

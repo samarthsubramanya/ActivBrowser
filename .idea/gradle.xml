@@ -28,11 +28,13 @@
             <option value="$PROJECT_DIR$/core/engine" />
             <option value="$PROJECT_DIR$/core/session" />
             <option value="$PROJECT_DIR$/core/ui" />
+            <option value="$PROJECT_DIR$/core/vault" />
             <option value="$PROJECT_DIR$/feature" />
             <option value="$PROJECT_DIR$/feature/browser" />
             <option value="$PROJECT_DIR$/feature/burn" />
             <option value="$PROJECT_DIR$/feature/home" />
             <option value="$PROJECT_DIR$/feature/library" />
+            <option value="$PROJECT_DIR$/feature/locker" />
             <option value="$PROJECT_DIR$/feature/reader" />
             <option value="$PROJECT_DIR$/feature/settings" />
             <option value="$PROJECT_DIR$/feature/tabs" />

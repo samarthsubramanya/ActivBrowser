@@ -15,6 +15,7 @@ webkit = "1.18.0"
 geckoview = "162.0.20261204170453"
 materialIcons = "1.7.8"
 orgJson = "20260522"
+aboutlibraries = "15.3.0"
 coroutines = "1.9.0"
 agpVersion = "9.5.3"
 appcompat = "1.6.1"
@@ -42,6 +43,7 @@ androidx-room-compiler = {group = "androidx.room", name="room-compiler", version
 androidx-datastore-preferences = {group="androidx.datastore", name="datastore-preferences", version.ref="datastore"}
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
+aboutlibraries-compose = { group = "com.mikepenz", name = "aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
 geckoview = { group = "org.mozilla.geckoview", name = "geckoview", version.ref = "geckoview" }
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycleRuntimeKtx" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
@@ -60,5 +62,6 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 [plugins]
 android-library = { id = "com.android.library", version.ref = "agpVersion" }
+aboutlibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutlibraries" }
 
 

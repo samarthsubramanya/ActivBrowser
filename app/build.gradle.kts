@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.aboutlibraries) // writes the license list, R.raw.aboutlibraries, on every build
 }
 
 android {
@@ -17,19 +18,16 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // 64-bit ARM only: GeckoView adds well over 100 MB of native code for every CPU type.
+        ndk { abiFilters += "arm64-v8a" }
     }
 
     buildTypes {
         release {
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
-        }
-    }
-    splits {
-        abi {
-            isEnable = false
         }
     }
     compileOptions {
@@ -39,6 +37,10 @@ android {
     buildFeatures {
         compose = true
     }
+    packaging {
+        // Compresses native code: about half the download, but more space once installed.
+        jniLibs { useLegacyPackaging = true }
+    }
 }
 
 dependencies {
@@ -47,6 +49,7 @@ dependencies {
     implementation(project(":core:adblock"))
     implementation(project(":core:session"))
     implementation(project(":core:engine"))
+    implementation(project(":core:vault"))
 
     implementation(project(":feature:browser"))
     implementation(project(":feature:home"))
@@ -55,6 +58,7 @@ dependencies {
     implementation(project(":feature:reader"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:burn"))
+    implementation(project(":feature:locker"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

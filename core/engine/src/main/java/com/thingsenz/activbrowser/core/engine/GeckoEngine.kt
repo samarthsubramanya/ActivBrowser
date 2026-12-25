@@ -1,6 +1,7 @@
 package com.thingsenz.activbrowser.core.engine
 
 import android.content.Context
+import android.util.Log
 import com.thingsenz.activbrowser.core.adblock.AdBlocker
 import com.thingsenz.activbrowser.core.data.hostOf
 import kotlinx.coroutines.CompletableDeferred
@@ -19,7 +20,7 @@ import org.mozilla.geckoview.WebExtension
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-private const val EXTENSION_URL = "resource://android/assets/companion"
+private const val EXTENSION_URL = "resource://android/assets/companion/" // the last slash is required
 private const val EXTENSION_ID = "companion@activbrowser"
 
 /** Must match connectNative("browser") in the extension's scripts. */
@@ -55,7 +56,7 @@ class GeckoEngine (context: Context, private val adBlocker: AdBlocker, private v
                 val controller = runtime.webExtensionController
                 val builtIn = checkNotNull(controller.ensureBuiltIn(EXTENSION_URL,EXTENSION_ID).await())
                 controller.setAllowedInPrivateBrowsing(builtIn, true).await()
-            }.getOrNull()
+            }.onFailure { Log.e("GeckoEngine", "The companion extension did not start", it) }.getOrNull()
             installed?.setMessageDelegate(BackgroundConnection(), EXTENSION_CHANNEL)
             extension.complete(installed)
         }
@@ -63,10 +64,12 @@ class GeckoEngine (context: Context, private val adBlocker: AdBlocker, private v
 
     //background.js
     private inner class BackgroundConnection : WebExtension.MessageDelegate, WebExtension.PortDelegate {
+        private var current: WebExtension.Port? = null
         private var sendingRules: Job? = null
 
         override fun onConnect(p0: WebExtension.Port) {
             p0.setDelegate(this)
+            current = p0
             sendingRules?.cancel()
             sendingRules = scope.launch {
                 adBlocker.rules.filterNotNull().collect { rules ->
@@ -86,7 +89,8 @@ class GeckoEngine (context: Context, private val adBlocker: AdBlocker, private v
         }
 
         override fun onDisconnect(p0: WebExtension.Port) {
-            sendingRules?.cancel()
+            // On the very first start the extension connects twice, and the old connection closes last.
+            if (current == p0) sendingRules?.cancel()
         }
 
     }

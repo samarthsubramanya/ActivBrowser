@@ -10,4 +10,5 @@ android {
 
 dependencies {
     implementation(project(":core:adblock"))
+    implementation(libs.aboutlibraries.compose)
 }
