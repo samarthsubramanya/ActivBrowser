@@ -8,6 +8,8 @@ import com.thingsenz.activbrowser.core.data.Settings
 import com.thingsenz.activbrowser.core.data.SettingsStore
 import com.thingsenz.activbrowser.core.data.openDatabase
 import com.thingsenz.activbrowser.core.engine.Gecko
+import com.thingsenz.activbrowser.core.vault.Locker
+import com.thingsenz.activbrowser.core.vault.LockerGate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,6 +28,10 @@ class App : Application() {
     val gecko by lazy { Gecko(this, adBlocker, scope) }
 
     val downloads by lazy { Downloads(this, scope) }
+
+    val locker by lazy { Locker(this,dao) }
+
+    val lockerGate by lazy { LockerGate(locker, messages) }
 
 }
 

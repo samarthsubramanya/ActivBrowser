@@ -55,7 +55,7 @@ private const val MAX_LIVE_SESSIONS = 6
 /** Addresses without a website behind them that engines need for themselves. */
 private val ENGINE_INTERNAL = Regex("^(about|blob):")
 
-enum class Screen {BROWSER, TABS, LIBRARY, READER, SETTINGS}
+enum class Screen {BROWSER, TABS, LIBRARY, READER, SETTINGS, LOCKER}
 
 data class TabPrompt(val tab: Tab, val prompt: PagePrompt)
 
@@ -94,7 +94,7 @@ class BrowserState (
     val privateLook get() = if (screen == Screen.TABS) showingIncognito else current?.incognito == true
 
     /** Hides the app from screenshots, screen sharing and the recent-apps preview. */
-    val secure get() = privateLook
+    val secure get() = privateLook || screen == Screen.LOCKER
 
     val prompts = mutableStateListOf<TabPrompt>()
     var burnDialog by mutableStateOf(false)

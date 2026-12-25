@@ -1,5 +1,9 @@
 package com.thingsenz.activbrowser.feature.settings
 
+import android.app.role.RoleManager
+import androidx.annotation.RawRes
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -19,8 +23,10 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Https
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material3.FilterChip
@@ -31,11 +37,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.thingsenz.activbrowser.core.data.EngineKind
@@ -53,14 +62,33 @@ import com.thingsenz.activbrowser.core.ui.ScreenFrame
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
+fun SettingsScreen(viewModel: SettingsViewModel, @RawRes licenses: Int, onBack: () -> Unit) {
     val loaded by viewModel.settings.collectAsStateWithLifecycle()
     val settings = loaded ?: return
     val siteRules by viewModel.siteRules.collectAsStateWithLifecycle()
     val update = viewModel::update
 
+    val context = LocalContext.current
+    val roles = remember { context.getSystemService(RoleManager::class.java) }
+    var isDefault by remember { mutableStateOf(roles.isRoleHeld(RoleManager.ROLE_BROWSER)) }
+    val askForRole = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        isDefault = roles.isRoleHeld(RoleManager.ROLE_BROWSER)
+    }
+
+    val scroll = rememberScrollState() // up here, so that coming back from About keeps your place
+    var aboutOpen by rememberSaveable { mutableStateOf(false) }
+    if (aboutOpen) {
+        AboutScreen(licenses, onBack = { aboutOpen = false })
+        return
+    }
+
     ScreenFrame("Settings", onBack = onBack) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(Modifier.verticalScroll(scroll)) {
+            if (!isDefault && roles.isRoleAvailable(RoleManager.ROLE_BROWSER)) {
+                MenuItem(Icons.Default.Public, "Make this your default browser") {
+                    askForRole.launch(roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER))
+                }
+            }
             Section("Engine")
             Choice("Engine for new tabs", EngineKind.entries, settings.engine, { it.label }) { e -> update { it.copy(engine = e) } }
             Choice("Search engine", SearchEngine.entries, settings.search, { it.label }) { e -> update { it.copy(search = e) } }
@@ -112,12 +140,15 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
 
             if (siteRules.isNotEmpty()) Section("Sites")
             siteRules.forEach { SiteRuleRow(it, onReset = { viewModel.deleteSiteRule(it.host) }) }
+
+            Section("About")
+            MenuItem(Icons.Default.Info, "About ActivBrowser", "Version, permissions and licenses") { aboutOpen = true }
         }
     }
 }
 
 @Composable
-private fun Section(title: String) = Text(
+internal fun Section(title: String) = Text(
     title, Modifier.padding(start = 16.dp, top = 24.dp, bottom = 4.dp),
     style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
 )

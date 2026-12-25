@@ -1,5 +1,6 @@
 package com.thingsenz.activbrowser.feature.library
 
+import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thingsenz.activbrowser.core.data.Bookmark
@@ -8,13 +9,15 @@ import com.thingsenz.activbrowser.core.data.DownloadedFile
 import com.thingsenz.activbrowser.core.data.Downloads
 import com.thingsenz.activbrowser.core.data.Messages
 import com.thingsenz.activbrowser.core.ui.screenState
+import com.thingsenz.activbrowser.core.vault.LockerGate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class LibraryViewModel(private val dao: BrowserDao,
     private val downloads: Downloads,
-    private val messages: Messages) : ViewModel() {
+    private val messages: Messages,
+    private val gate: LockerGate) : ViewModel() {
 
     val bookmarks = screenState(dao.bookmarks(), emptyList())
     val history = screenState(dao.history(), emptyList())
@@ -53,4 +56,14 @@ class LibraryViewModel(private val dao: BrowserDao,
 
     fun onNoAppFound() = messages.show("No installed app can open this file.")
 
+    fun moveToLocker(activity: Activity, file: DownloadedFile) {
+        viewModelScope.launch {
+            gate.enter(activity) {
+                it.addFile(file.uri) // checks its own copy first, so deleting is safe
+                downloads.delete(file)
+                refreshFiles()
+                messages.show("Moved to the Safe Locker.")
+            }
+        }
+    }
 }

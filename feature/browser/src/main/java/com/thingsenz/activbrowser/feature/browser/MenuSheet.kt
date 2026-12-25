@@ -2,6 +2,7 @@ package com.thingsenz.activbrowser.feature.browser
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,9 +18,11 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.EnhancedEncryption
 import androidx.compose.material.icons.filled.FindInPage
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -52,6 +55,7 @@ import com.thingsenz.activbrowser.core.ui.MenuSwitch
 @Composable
 fun MenuSheet(browser: BrowserState, viewModel: BrowserViewModel, tab: Tab, settings: Settings, onClose: () -> Unit) {
     val context = LocalContext.current
+    val activity = LocalActivity.current ?: return
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val rules by viewModel.adRules.collectAsStateWithLifecycle()
     val bookmark = bookmarks.firstOrNull { it.url == tab.url }
@@ -92,11 +96,19 @@ fun MenuSheet(browser: BrowserState, viewModel: BrowserViewModel, tab: Tab, sett
                 onClose()
                 browser.screen = Screen.LIBRARY
             }
+            MenuItem(Icons.Default.Lock, "Safe Locker", "Encrypted files, passwords, bookmarks and notes") {
+                onClose()
+                browser.screen = Screen.LOCKER
+            }
             //open page
             if (tab.session != null) {
                 MenuSwitch(Icons.Default.Star, "Bookmark", bookmark != null) {
                     if (bookmark != null) viewModel.deleteBookmark(bookmark.url)
                     else viewModel.addBookmark(tab.url, tab.label)
+                }
+                MenuItem(Icons.Default.EnhancedEncryption, "Save link in Safe Locker") {
+                    onClose()
+                    viewModel.saveInLocker(activity, tab.url, tab.label)
                 }
                 if (bookmark != null) MenuSwitch(Icons.Default.PushPin,"Show on home page", bookmark.pinned) {
                     viewModel.togglePin(bookmark)

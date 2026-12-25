@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.EnhancedEncryption
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Star
@@ -114,6 +116,7 @@ private fun LinkRow(title: String, detail: String, onClick: () -> Unit, actions:
 @Composable
 private fun DownloadList(viewModel: LibraryViewModel) {
     val context = LocalContext.current
+    val activity = LocalActivity.current ?: return
     val active by viewModel.activeDownloads.collectAsStateWithLifecycle()
     val files by viewModel.files.collectAsStateWithLifecycle()
     LaunchedEffect(active.size) { viewModel.refreshFiles() }
@@ -130,6 +133,7 @@ private fun DownloadList(viewModel: LibraryViewModel) {
         items(files, key = { it.uri }) { file ->
             val detail = "${Formatter.formatFileSize(context, file.size)} · ${DateUtils.getRelativeTimeSpanString(file.addedAt)}"
             LinkRow(file.name, detail, onClick = { if (!openFile(context, file)) viewModel.onNoAppFound() }) {
+                IconAction(Icons.Default.EnhancedEncryption, "Move to Safe Locker") { viewModel.moveToLocker(activity,file) }
                 IconAction(Icons.Default.Delete, "Delete") { viewModel.deleteFile(file) }
             }
         }

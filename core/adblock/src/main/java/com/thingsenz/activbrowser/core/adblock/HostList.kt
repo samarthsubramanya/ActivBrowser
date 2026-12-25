@@ -20,8 +20,8 @@ class HostList(val hosts: Set<String>) {
         fun parse(lines: Sequence<String>) = HostList(
             lines.mapNotNull { line ->
                 line.substringBefore('#').trim()
-                    .substringAfterLast("' ").substringAfterLast('\t')
-                    .removePrefix("||").removePrefix("^")
+                    .substringAfterLast(' ').substringAfterLast('\t')
+                    .removePrefix("||").removeSuffix("^")
                     .lowercase()
                     .takeIf { DOMAIN.matches(it) && it !="0.0.0.0" }
             }.toHashSet()
